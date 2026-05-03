@@ -1,4 +1,5 @@
 import random as r
+import json as j
 
 def draw_number(level):
     if level == 1:
@@ -23,7 +24,8 @@ def guess_number(level):
             print("Character found, enter number.")   
 
 def save_best_score(tries):
-    pass
+    with open("score.json", "w") as f:
+        j.dump(tries, f)
 
 def compare_guess_with_drawn_number(drawn, guess):
     if drawn == guess:
@@ -42,7 +44,15 @@ def compare_guess_with_drawn_number(drawn, guess):
     return False
 
 def compare_to_best_score(tries):
-    pass
+    try:
+        with open("score.json", "r") as f:
+            best_score = j.load(f)
+    except FileNotFoundError:
+        return True
+    
+    if tries < best_score:
+        return True
+    return False
 
 def main():
     tries = 0
@@ -68,10 +78,11 @@ def main():
         num = guess_number(lvl)
         tries +=1
         if compare_guess_with_drawn_number(drawn_number, num):
-            print(f"You won in {tries}!")
-
-        
-
+            print(f"You won in {tries}!")            
+            break
+    if compare_to_best_score(tries):
+        print("Saving your score as the best ever!")
+        save_best_score(tries)
 
 if __name__ == "__main__":
     main()
